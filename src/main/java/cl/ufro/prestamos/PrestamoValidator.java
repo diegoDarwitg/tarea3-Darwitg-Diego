@@ -25,19 +25,32 @@ public class PrestamoValidator {
         }
 
         List<ErrorValidacion> errores = new ArrayList<>();
-        if (!campos[0].matches("[A-Z]{3}-[0-9]{4}")) {
+        validarCodigo(campos[0], errores);
+        validarRut(campos[1], errores);
+        int maximoDias = validarTipo(campos[2], errores);
+        LocalDate prestamo = validarFechaPrestamo(campos[3], hoy, errores);
+        validarFechaDevolucion(campos[4], prestamo, maximoDias, errores);
+        return errores;
+    }
+
+    private void validarCodigo(String codigo, List<ErrorValidacion> errores) {
+        if (!codigo.matches("[A-Z]{3}-[0-9]{4}")) {
             errores.add(new ErrorValidacion("codigo_libro", "Formato de código no válido"));
-        } else if (!catalogo.contains(campos[0])) {
+        } else if (!catalogo.contains(codigo)) {
             errores.add(new ErrorValidacion("codigo_libro", "Código no encontrado en el catálogo"));
         }
+    }
 
-        if (!campos[1].matches("[0-9]{2}\\.[0-9]{3}\\.[0-9]{3}-[0-9K]")) {
+    private static void validarRut(String rut, List<ErrorValidacion> errores) {
+        if (!rut.matches("[0-9]{2}\\.[0-9]{3}\\.[0-9]{3}-[0-9K]")) {
             errores.add(new ErrorValidacion("rut_usuario", "Formato de RUT no válido"));
-        } else if (!digitoVerificadorCorrecto(campos[1])) {
+        } else if (!digitoVerificadorCorrecto(rut)) {
             errores.add(new ErrorValidacion("rut_usuario", "Dígito verificador incorrecto"));
         }
+    }
 
-        int maximoDias = switch (campos[2]) {
+    private static int validarTipo(String tipo, List<ErrorValidacion> errores) {
+        int maximoDias = switch (tipo) {
             case "estudiante" -> 7;
             case "funcionario" -> 10;
             case "docente" -> 14;
@@ -46,31 +59,41 @@ public class PrestamoValidator {
         if (maximoDias == 0) {
             errores.add(new ErrorValidacion("tipo_usuario", "Tipo de usuario no válido"));
         }
-
-        LocalDate prestamo = leerFecha(campos[3]);
-        if (prestamo == null) {
-            errores.add(new ErrorValidacion("fecha_prestamo", "Formato de fecha no válido"));
-        } else if (prestamo.isAfter(hoy)) {
-            errores.add(new ErrorValidacion("fecha_prestamo",
-                    "La fecha de préstamo no puede ser posterior a la fecha actual"));
-            prestamo = null;
-        }
-
-        LocalDate devolucion = leerFecha(campos[4]);
-        if (devolucion == null) {
-            errores.add(new ErrorValidacion("fecha_devolucion", "Formato de fecha no válido"));
-        } else if (prestamo != null && maximoDias > 0) {
-            if (!devolucion.isAfter(prestamo)) {
-                errores.add(new ErrorValidacion("fecha_devolucion",
-                        "La fecha de devolución debe ser posterior a la fecha de préstamo"));
-            } else if (ChronoUnit.DAYS.between(prestamo, devolucion) > maximoDias) {
-                errores.add(new ErrorValidacion("fecha_devolucion",
-                        "El plazo excede el máximo permitido para el tipo de usuario"));
-            }
-        }
-        return errores;
+        return maximoDias;
     }
 
+    private static LocalDate validarFechaPrestamo(String texto, LocalDate hoy, List<ErrorValidacion> errores) {
+        LocalDate prestamo = leerFecha(texto);
+        if (prestamo == null) {
+            errores.add(new ErrorValidacion("fecha_prestamo", "Formato de fecha no válido"));
+            return null;
+        }
+        if (prestamo.isAfter(hoy)) {
+            errores.add(new ErrorValidacion("fecha_prestamo",
+                    "La fecha de préstamo no puede ser posterior a la fecha actual"));
+            return null;
+        }
+        return prestamo;
+    }
+
+    private static void validarFechaDevolucion(String texto, LocalDate prestamo, int maximoDias,
+                                               List<ErrorValidacion> errores) {
+        LocalDate devolucion = leerFecha(texto);
+        if (devolucion == null) {
+            errores.add(new ErrorValidacion("fecha_devolucion", "Formato de fecha no válido"));
+            return;
+        }
+        if (prestamo == null || maximoDias == 0) {
+            return;
+        }
+        if (!devolucion.isAfter(prestamo)) {
+            errores.add(new ErrorValidacion("fecha_devolucion",
+                    "La fecha de devolución debe ser posterior a la fecha de préstamo"));
+        } else if (ChronoUnit.DAYS.between(prestamo, devolucion) > maximoDias) {
+            errores.add(new ErrorValidacion("fecha_devolucion",
+                    "El plazo excede el máximo permitido para el tipo de usuario"));
+        }
+    }
     private static Set<String> cargarCatalogo() {
         var archivo = PrestamoValidator.class.getResourceAsStream("/libros.csv");
         if (archivo == null) {
