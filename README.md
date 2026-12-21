@@ -27,14 +27,14 @@ El endpoint devuelve:
 
 **Proyecto:** Tarea 3 Diego Darwitg. **Rama analizada:** `develop`. La cobertura se obtuvo con JaCoCo.
 
-La línea base corresponde al commit `745a7e1`. Las correcciones están integradas en `cf00d06`; las 19 pruebas pasaron después de aplicarlas. Falta ejecutar el análisis final de SonarQube para confirmar las métricas de la columna Después.
+La línea base corresponde al commit `745a7e1`. Las correcciones están integradas en `cf00d06`; las 19 pruebas pasaron después de aplicarlas. El análisis final se ejecutó sobre develop tras integrar las correcciones, con SonarQube en Standard Experience. La cobertura bajó de 93,1 % a 91,9 %, pero sigue sobre el mínimo exigido.
 
 | Métrica | Antes | Después |
 | --- | ---: | ---: |
-| Bugs | 1 | Pendiente de análisis |
-| Vulnerabilidades | 0 | Pendiente de análisis |
-| Cobertura | 93,1 % | Pendiente de análisis |
-| Code Smells | 9 | Pendiente de análisis |
+| Bugs | 1 | 0 |
+| Vulnerabilidades | 0 | 0 |
+| Cobertura | 93,1 % | 91,9 % |
+| Code Smells | 9 | 0 |
 
 | Commit | Problema reportado por SonarQube | Cambio realizado |
 | --- | --- | --- |
