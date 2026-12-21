@@ -23,3 +23,19 @@ El endpoint devuelve:
 - `200` y `valido: true` si todos los campos cumplen las reglas.
 - `200` y `valido: false` si hay errores de campo, informados en el orden de la cadena.
 - `400` y un único error de campo `cadena` si la cadena no contiene exactamente cinco campos.
+## Informe SonarQube
+
+**Proyecto:** Tarea 3 Diego Darwitg. **Rama analizada:** `develop`. La cobertura se obtuvo con JaCoCo.
+
+La línea base corresponde al commit `745a7e1`. Las correcciones están integradas en `cf00d06`; las 19 pruebas pasaron después de aplicarlas. Falta ejecutar el análisis final de SonarQube para confirmar las métricas de la columna Después.
+
+| Métrica | Antes | Después |
+| --- | ---: | ---: |
+| Bugs | 1 | Pendiente de análisis |
+| Vulnerabilidades | 0 | Pendiente de análisis |
+| Cobertura | 93,1 % | Pendiente de análisis |
+| Code Smells | 9 | Pendiente de análisis |
+
+| Commit | Problema reportado por SonarQube | Cambio realizado |
+| --- | --- | --- |
+| [`645e678`](https://github.com/diegoDarwitg/tarea3-Darwitg-Diego/commit/645e6780dcdd0e980f01ffdb4725d3576a2d372f) | Se ignoraba el retorno de `readLine()`, se repetía el literal `fecha_devolucion`, los patrones usaban clases de dígitos redundantes y el controlador no especificaba la zona horaria. | Se valida el encabezado de `libros.csv`, se reutiliza una constante, se simplifican las expresiones regulares y se indica explícitamente la zona horaria del sistema. |
