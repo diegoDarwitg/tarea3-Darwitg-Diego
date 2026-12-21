@@ -2,6 +2,7 @@ package cl.ufro.prestamos;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,7 +17,7 @@ public class PrestamoController {
 
     @PostMapping("/api/prestamos/validar")
     public ResponseEntity<Map<String, Object>> validar(@RequestBody Solicitud solicitud) {
-        var errores = validador.validar(solicitud.cadena(), LocalDate.now());
+        var errores = validador.validar(solicitud.cadena(), LocalDate.now(ZoneId.systemDefault()));
         String timestamp = Instant.now().toString();
 
         if (errores.isEmpty()) {

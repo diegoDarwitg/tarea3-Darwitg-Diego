@@ -16,6 +16,8 @@ import java.util.Set;
 public class PrestamoValidator {
     public record ErrorValidacion(String campo, String mensaje) {}
 
+    private static final String FECHA_DEVOLUCION = "fecha_devolucion";
+
     private final Set<String> catalogo = cargarCatalogo();
 
     public List<ErrorValidacion> validar(String cadena, LocalDate hoy) {
@@ -34,7 +36,7 @@ public class PrestamoValidator {
     }
 
     private void validarCodigo(String codigo, List<ErrorValidacion> errores) {
-        if (!codigo.matches("[A-Z]{3}-[0-9]{4}")) {
+        if (!codigo.matches("[A-Z]{3}-\\d{4}")) {
             errores.add(new ErrorValidacion("codigo_libro", "Formato de código no válido"));
         } else if (!catalogo.contains(codigo)) {
             errores.add(new ErrorValidacion("codigo_libro", "Código no encontrado en el catálogo"));
@@ -42,7 +44,7 @@ public class PrestamoValidator {
     }
 
     private static void validarRut(String rut, List<ErrorValidacion> errores) {
-        if (!rut.matches("[0-9]{2}\\.[0-9]{3}\\.[0-9]{3}-[0-9K]")) {
+        if (!rut.matches("\\d{2}\\.\\d{3}\\.\\d{3}-[\\dK]")) {
             errores.add(new ErrorValidacion("rut_usuario", "Formato de RUT no válido"));
         } else if (!digitoVerificadorCorrecto(rut)) {
             errores.add(new ErrorValidacion("rut_usuario", "Dígito verificador incorrecto"));
@@ -80,17 +82,17 @@ public class PrestamoValidator {
                                                List<ErrorValidacion> errores) {
         LocalDate devolucion = leerFecha(texto);
         if (devolucion == null) {
-            errores.add(new ErrorValidacion("fecha_devolucion", "Formato de fecha no válido"));
+            errores.add(new ErrorValidacion(FECHA_DEVOLUCION, "Formato de fecha no válido"));
             return;
         }
         if (prestamo == null || maximoDias == 0) {
             return;
         }
         if (!devolucion.isAfter(prestamo)) {
-            errores.add(new ErrorValidacion("fecha_devolucion",
+            errores.add(new ErrorValidacion(FECHA_DEVOLUCION,
                     "La fecha de devolución debe ser posterior a la fecha de préstamo"));
         } else if (ChronoUnit.DAYS.between(prestamo, devolucion) > maximoDias) {
-            errores.add(new ErrorValidacion("fecha_devolucion",
+            errores.add(new ErrorValidacion(FECHA_DEVOLUCION,
                     "El plazo excede el máximo permitido para el tipo de usuario"));
         }
     }
@@ -101,7 +103,10 @@ public class PrestamoValidator {
         }
         Set<String> codigos = new HashSet<>();
         try (var lector = new BufferedReader(new InputStreamReader(archivo, StandardCharsets.UTF_8))) {
-            lector.readLine();
+            String encabezado = lector.readLine();
+            if (!"codigo,titulo".equals(encabezado)) {
+                throw new IllegalStateException("Encabezado inesperado en libros.csv");
+            }
             for (String linea; (linea = lector.readLine()) != null; ) {
                 if (!linea.isBlank()) {
                     codigos.add(linea.split(",", 2)[0]);
@@ -129,7 +134,7 @@ public class PrestamoValidator {
     }
 
     private static LocalDate leerFecha(String texto) {
-        if (!texto.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) {
+        if (!texto.matches("\\d{4}-\\d{2}-\\d{2}")) {
             return null;
         }
         try {
